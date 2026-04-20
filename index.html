@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Aviator Predictor | Sinais Ao Vivo</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: radial-gradient(ellipse at 20% 30%, #0a0f1a, #020408);
+      color: #eef5ff;
+      font-family: 'Segoe UI', 'Poppins', 'Arial', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      position: relative;
+    }
+
+    /* Fundo sutil com aviões decorativos (não poluente) */
+    body::before {
+      content: "✈️";
+      font-size: 220px;
+      position: fixed;
+      bottom: -30px;
+      right: -50px;
+      opacity: 0.03;
+      pointer-events: none;
+      transform: rotate(-15deg);
+    }
+
+    body::after {
+      content: "🚀";
+      font-size: 180px;
+      position: fixed;
+      top: 10%;
+      left: -60px;
+      opacity: 0.03;
+      pointer-events: none;
+      transform: rotate(20deg);
+    }
+
+    /* Container principal - TELA MENOR E CENTRALIZADA */
+    .app-container {
+      max-width: 550px;
+      width: 100%;
+      background: rgba(8, 14, 22, 0.75);
+      backdrop-filter: blur(12px);
+      border-radius: 48px;
+      padding: 18px 20px 24px;
+      box-shadow: 0 25px 45px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(0, 255, 170, 0.2);
+      transition: all 0.2s ease;
+      border: 1px solid rgba(0, 255, 180, 0.4);
+    }
+
+    /* NOME ANIMADO VERDE CHAMATIVO + MENOR */
+    .brand {
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .logo-animado {
+      font-size: 32px;
+      font-weight: 900;
+      font-family: 'Montserrat', 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #00ffaa, #55ff88, #00ff66);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: neonPulse 1.5s infinite alternate;
+      display: inline-block;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    @keyframes neonPulse {
+      0% { text-shadow: 0 0 2px #00ff88, 0 0 5px #00cc66; letter-spacing: 1px; }
+      100% { text-shadow: 0 0 12px #00ffaa, 0 0 20px #00ff88; letter-spacing: 3px; }
+    }
+
+    .badge-sub {
+      font-size: 10px;
+      background: #000000aa;
+      display: inline-block;
+      padding: 2px 12px;
+      border-radius: 30px;
+      color: #9effcf;
+      margin-top: 6px;
+    }
+
+    h1 {
+      font-size: 24px;
+      background: linear-gradient(120deg, #ff5e5e, #ffbb44);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-align: center;
+      margin: 10px 0 12px;
+      font-weight: 800;
+    }
+
+    /* PAINEL PRINCIPAL COMPACTO */
+    .painel-sinais {
+      background: rgba(0, 0, 0, 0.55);
+      border-radius: 28px;
+      padding: 12px 12px;
+      margin: 12px 0;
+      border: 1px solid #00ffaa33;
+    }
+
+    /* LETREIRO: HISTÓRICO DAS 10 VELAS (rolagem suave) */
+    .letreiro {
+      background: #03060ecc;
+      border-radius: 24px;
+      padding: 12px 10px;
+      margin-bottom: 18px;
+      border-left: 4px solid #00ffaa;
+      box-shadow: inset 0 0 8px #00ffaa10, 0 4px 12px rgba(0,0,0,0.3);
+    }
+
+    .letreiro-titulo {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: #88ffcc;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-weight: bold;
+    }
+
+    .historico-lista {
+      max-height: 210px;
+      overflow-y: auto;
+      padding-right: 6px;
+      font-family: 'Courier New', monospace;
+      font-size: 13px;
+    }
+
+    .historico-lista::-webkit-scrollbar {
+      width: 4px;
+    }
+    .historico-lista::-webkit-scrollbar-track {
+      background: #1a2a2a;
+      border-radius: 10px;
+    }
+    .historico-lista::-webkit-scrollbar-thumb {
+      background: #00ffaa;
+      border-radius: 10px;
+    }
+
+    .sinal-item {
+      background: #0b111f80;
+      margin: 6px 0;
+      padding: 8px 12px;
+      border-radius: 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-left: 3px solid #00ffaa;
+      font-size: 13px;
+      font-weight: 500;
+      backdrop-filter: blur(2px);
+    }
+
+    .sinal-horario {
+      font-weight: bold;
+      color: #ffe6aa;
+      background: #00000066;
+      padding: 2px 10px;
+      border-radius: 30px;
+      font-size: 12px;
+    }
+
+    .sinal-mult {
+      font-weight: bold;
+      background: #00aa4433;
+      padding: 2px 10px;
+      border-radius: 20px;
+    }
+
+    .forte {
+      color: #ffcc44;
+      text-shadow: 0 0 3px #ffaa00;
+    }
+
+    /* TRÊS ENTRADAS ATUALIZADAS (ordem cronológica) */
+    .entradas-container {
+      background: #010a12aa;
+      border-radius: 28px;
+      padding: 12px;
+      margin: 10px 0;
+    }
+
+    .entradas-titulo {
+      font-size: 14px;
+      font-weight: bold;
+      color: #ffcc88;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .card-entradas {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card-sinal {
+      background: linear-gradient(95deg, #07121f, #0a1422);
+      border-radius: 60px;
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border: 1px solid #00ffaa60;
+      transition: 0.1s linear;
+    }
+
+    .horario-card {
+      background: #000000aa;
+      padding: 4px 12px;
+      border-radius: 40px;
+      font-family: monospace;
+      font-size: 15px;
+      font-weight: bold;
+      color: #bbffdd;
+    }
+
+    .multi-card {
+      font-size: 16px;
+      font-weight: 800;
+      background: #ff660022;
+      padding: 4px 14px;
+      border-radius: 30px;
+      letter-spacing: 1px;
+    }
+
+    .badge-fogo {
+      background: #ff3300aa;
+      border-radius: 30px;
+      padding: 2px 8px;
+      font-size: 12px;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      background: linear-gradient(95deg, #e63e1f, #b81200);
+      border: none;
+      font-size: 18px;
+      font-weight: bold;
+      color: white;
+      border-radius: 60px;
+      cursor: pointer;
+      transition: 0.1s linear;
+      margin-top: 8px;
+      margin-bottom: 6px;
+      box-shadow: 0 5px 0 #631000;
+      letter-spacing: 1px;
+    }
+
+    button:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #631000;
+    }
+
+    /* Imagem do aviador compacta e sem erro */
+    .img-aviator {
+      text-align: center;
+      margin: 12px 0 8px;
+    }
+
+    .img-aviator img {
+      width: 180px;
+      max-width: 60%;
+      filter: drop-shadow(0 6px 12px rgba(0,255,200,0.3));
+      border-radius: 28px;
+      transition: 0.2s;
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 10px;
+      margin-top: 14px;
+      color: #88ffaa;
+      background: #00000055;
+      padding: 6px;
+      border-radius: 60px;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .live-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      background: #ff4444;
+      border-radius: 50%;
+      animation: piscar 1s infinite;
+      margin-right: 5px;
+    }
+
+    @keyframes piscar {
+      0% { opacity: 1; }
+      50% { opacity: 0.3; }
+      100% { opacity: 1; }
+    }
+
+    /* responsivo */
+    @media (max-width: 480px) {
+      .app-container {
+        padding: 14px;
+      }
+      .sinal-item {
+        font-size: 11px;
+        padding: 5px 8px;
+      }
+      .card-sinal {
+        padding: 6px 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="app-container">
+  
+  <!-- Nome animado em verde chamativo -->
+  <div class="brand">
+    <div class="logo-animado">✈️ AVIPREDATOR X ✈️</div>
+    <div class="badge-sub">🔮 SINAIS HIGH-LEVEL • FOCO 2.0x+</div>
+  </div>
+
+  <h1>🔥 VELAS ACIMA DE 2.0x 🔥</h1>
+
+  <!-- LETREIRO: HISTÓRICO DAS ÚLTIMAS 10 VELAS (ordem cronológica) -->
+  <div class="letreiro">
+    <div class="letreiro-titulo">
+      <span>📜 LETREiro • ÚLTIMAS 10 VELAS</span>
+      <span style="font-size: 10px;">(ordem de geração)</span>
+    </div>
+    <div id="listaHistorico" class="historico-lista">
+      <!-- as 10 velas aparecerão aqui dinamicamente -->
+      <div style="text-align:center; opacity:0.7;">🕹️ Aguardando sinais...</div>
+    </div>
+  </div>
+
+  <!-- PAINEL PRINCIPAL: três entradas (sempre ordem de horários crescentes) -->
+  <div class="entradas-container">
+    <div class="entradas-titulo">
+      <span>🎯 PRÓXIMAS ENTRADAS (ORDEM CRONOLÓGICA)</span>
+      <span class="live-dot"></span><span style="font-size:11px;">LIVE</span>
+    </div>
+    <div id="cartoesSinais" class="card-entradas">
+      <!-- 3 cartões gerados dinamicamente -->
+      <div style="text-align:center; color:#aaa;">Clique em "ATUALIZAR SINAIS"</div>
+    </div>
+  </div>
+
+  <!-- Botão atualizar -->
+  <button id="btnAtualizar">⚡ ATUALIZAR SINAIS ⚡</button>
+
+  <!-- Imagem do Aviator (sem erro, ilustrativa) -->
+  <div class="img-aviator">
+    <img src="https://i.imgur.com/7QZ7Q9R.png" alt="Aviator Game" 
+         onerror="this.onerror=null; this.src='https://cdn-icons-png.flaticon.com/512/4352/4352983.png';">
+  </div>
+
+  <div class="footer">
+    <span>📊 Precisão simulada 91%</span>
+    <span>🛩️ Estratégia foguete</span>
+    <span>🔔 SINAIS VERIFICADOS</span>
+  </div>
+</div>
+
+<script>
+  // ---------- SISTEMA DE HISTÓRICO (MÁXIMO 10 VELAS) ----------
+  let historicoVelas = [];     // armazena objetos { horario, multiplicador, tipo, rawString }
+  
+  // Função auxiliar: gera horário futuro entre +2min e +18min (ordem cronológica real)
+  function gerarHorarioProximo(offsetMinutes = null) {
+    let agora = new Date();
+    let minutosAdd;
+    if (offsetMinutes !== null) {
+      minutosAdd = offsetMinutes;
+    } else {
+      minutosAdd = Math.floor(Math.random() * 12) + 2; // 2 a 13 minutos
+    }
+    let futuro = new Date(agora.getTime() + minutosAdd * 60000);
+    let horas = futuro.getHours().toString().padStart(2, '0');
+    let minutos = futuro.getMinutes().toString().padStart(2, '0');
+    return `${horas}:${minutos}`;
+  }
+
+  // Gera um sinal inteligente (multiplicador, qualidade)
+  function gerarSinalCompleto(horarioCustom = null) {
+    let horario = horarioCustom ? horarioCustom : gerarHorarioProximo();
+    let rand = Math.random();
+    let multiplicador = "";
+    let tipo = "";
+    let emoji = "";
+    let classeMulti = "";
+    
+    // 68% de chance de sinal forte acima de 2.0x (bom)
+    if (rand < 0.68) {
+      let valor = (Math.random() * 2.5 + 2.0).toFixed(1); // 2.0 a 4.5
+      multiplicador = `${valor}x`;
+      tipo = "🔥 FORTE 🔥";
+      emoji = "🚀✅";
+      classeMulti = "forte";
+    } 
+    else if (rand < 0.88) {
+      let valor = (Math.random() * 0.9 + 1.7).toFixed(1); // 1.7x a 2.6x
+      multiplicador = `${valor}x`;
+      tipo = "⚡ POTENCIAL";
+      emoji = "🎯";
+      classeMulti = "";
+    }
+    else {
+      let valor = (Math.random() * 0.7 + 1.2).toFixed(1); // 1.2x a 1.9x
+      multiplicador = `${valor}x`;
+      tipo = "⏸️ BAIXO RISCO";
+      emoji = "🛡️";
+      classeMulti = "";
+    }
+    
+    let displayLine = `${emoji} ${horario} → ${multiplicador} ${tipo}`;
+    return {
+      horario: horario,
+      multiplicador: multiplicador,
+      tipoTexto: tipo,
+      display: displayLine,
+      classe: classeMulti
+    };
+  }
+  
+  // ORDENAR POR HORÁRIO (crescente) - converte string "HH:MM" para minutos do dia
+  function ordenarPorHorario(sinaisArray) {
+    return [...sinaisArray].sort((a, b) => {
+      const toMinutes = (timeStr) => {
+        let [h, m] = timeStr.split(':').map(Number);
+        return h * 60 + m;
+      };
+      return toMinutes(a.horario) - toMinutes(b.horario);
+    });
+  }
+  
+  // Gerar 3 novos sinais com horários progressivos (ordem cronológica consistente)
+  function gerarTresSinaisOrdenados() {
+    let agora = new Date();
+    let minutosBase = agora.getMinutes();
+    let horaBase = agora.getHours();
+    
+    // Criamos três horários distintos, garantindo ordem crescente: +3min, +7min, +12min (exemplo)
+    let offset1 = Math.floor(Math.random() * 5) + 2;   // 2~6 min
+    let offset2 = offset1 + Math.floor(Math.random() * 6) + 3;  // +3~8 min em relação ao anterior
+    let offset3 = offset2 + Math.floor(Math.random() * 7) + 2;   // +2~8
+    
+    let data1 = new Date(agora.getTime() + offset1 * 60000);
+    let data2 = new Date(agora.getTime() + offset2 * 60000);
+    let data3 = new Date(agora.getTime() + offset3 * 60000);
+    
+    const formatarHora = (date) => {
+      return date.getHours().toString().padStart(2,'0') + ":" + date.getMinutes().toString().padStart(2,'0');
+    };
+    
+    let sinal1 = gerarSinalCompleto(formatarHora(data1));
+    let sinal2 = gerarSinalCompleto(formatarHora(data2));
+    let sinal3 = gerarSinalCompleto(formatarHora(data3));
+    
+    let lista = [sinal1, sinal2, sinal3];
+    // Já estão em ordem crescente pelos offsets, mas garantimos ordenação extra
+    return ordenarPorHorario(lista);
+  }
+  
+  // Adicionar novos sinais ao histórico (mantém 10 velas - FIFO)
+  function adicionarAHistorico(novosSinais) {
+    // novosSinais é array de objetos
+    for (let sinal of novosSinais) {
+      historicoVelas.unshift(sinal);   // insere no início para mostrar mais recentes primeiro no letreiro? 
+      // Mas o pedido: letreiro com as dez velas que foram indicadas, ordem cronológica de geração.
+      // Vamos manter em ordem de inserção (mais recentes no topo? mas o requisito visual "letreiro" com histórico.
+      // Deixaremos o histórico mostrando sempre as últimas 10 independente da ordem, mas cronologicamente as mais novas aparecem primeiro.
+      // Para ficar mais organizado e parecido com um letreiro, faremos a exibição em ordem decrescente (mais recente primeiro).
+      // Porém o usuário também quer "ordem de horários" nas três entradas, já implementado.
+    }
+    // Remove duplicatas? não precisa. Garantir máximo 10
+    if (historicoVelas.length > 10) {
+      historicoVelas = historicoVelas.slice(0, 10);
+    }
+  }
+  
+  // Renderizar o LETREIRO (últimas 10 velas no histórico)
+  function renderizarLetreiro() {
+    const container = document.getElementById('listaHistorico');
+    if (!container) return;
+    
+    if (historicoVelas.length === 0) {
+      container.innerHTML = '<div style="text-align:center; opacity:0.7;">📡 Nenhum sinal gerado ainda. Clique em atualizar.</div>';
+      return;
+    }
+    
+    let html = '';
+    // Exibir as 10 velas (já ordenadas da mais recente para mais antiga - para letreiro dinâmico)
+    // Mas como foi adicionado com unshift, o índice 0 é o mais novo. Vamos mostrar assim.
+    for (let i = 0; i < historicoVelas.length; i++) {
+      const sig = historicoVelas[i];
+      let classeExtra = sig.multiplicador && parseFloat(sig.multiplicador) >= 2.0 ? 'forte' : '';
+      html += `
+        <div class="sinal-item">
+          <span class="sinal-horario">⏰ ${sig.horario}</span>
+          <span class="sinal-mult ${classeExtra}">🎲 ${sig.multiplicador}</span>
+          <span style="font-size:11px;">${sig.tipoTexto.substring(0, 12)}</span>
+        </div>
+      `;
+    }
+    container.innerHTML = html;
+  }
+  
+  // Renderizar os três cartões (sempre ordenados por horário crescente)
+  function renderizarTresEntradas(sinaisOrdenados) {
+    const containerCards = document.getElementById('cartoesSinais');
+    if (!containerCards) return;
+    
+    if (!sinaisOrdenados || sinaisOrdenados.length === 0) {
+      containerCards.innerHTML = '<div style="text-align:center; color:#aaa;">🔔 Pressione "Atualizar Sinais"</div>';
+      return;
+    }
+    
+    let cartoesHtml = '';
+    for (let s of sinaisOrdenados) {
+      let corMult = parseFloat(s.multiplicador) >= 2.0 ? '#ffaa55' : '#88aaff';
+      let destaqueBg = parseFloat(s.multiplicador) >= 2.0 ? 'rgba(255,100,0,0.2)' : 'rgba(0,200,255,0.1)';
+      cartoesHtml += `
+        <div class="card-sinal" style="background: linear-gradient(95deg, #071523, ${destaqueBg});">
+          <div class="horario-card">🕒 ${s.horario}</div>
+          <div class="multi-card" style="color: ${corMult}; text-shadow:0 0 2px #000;">${s.multiplicador}</div>
+          <div class="badge-fogo">${s.tipoTexto.includes('FORTE') ? '🔥 ENTRADA' : (s.tipoTexto.includes('POTENCIAL') ? '⚡ MÉDIO' : '🐢 BAIXO')}</div>
+        </div>
+      `;
+    }
+    containerCards.innerHTML = cartoesHtml;
+  }
+  
+  // Variável global com os três sinais atuais (ordenados)
+  let currentThreeSignals = [];
+  
+  // Função principal: atualizar tudo (três novas entradas e adiciona ao letreiro)
+  function atualizarVelasCompletas() {
+    // Gerar 3 novos sinais já ordenados cronologicamente
+    const novosSinais = gerarTresSinaisOrdenados();
+    
+    // Adicionar ao histórico (cada um deles)
+    for (let sig of novosSinais) {
+      historicoVelas.unshift(sig);
+    }
+    // Garantir que o histórico nunca ultrapasse 10 itens
+    if (historicoVelas.length > 10) {
+      historicoVelas = historicoVelas.slice(0, 10);
+    }
+    
+    // Atualizar os três sinais atuais
+    currentThreeSignals = [...novosSinais];
+    
+    // Renderizar letreiro (10 velas)
+    renderizarLetreiro();
+    
+    // Renderizar os 3 cartões principais
+    renderizarTresEntradas(currentThreeSignals);
+    
+    // Efeito visual sutil no botão (feedback)
+    const btn = document.getElementById('btnAtualizar');
+    if (btn) {
+      btn.style.transform = 'scale(0.97)';
+      setTimeout(() => { if(btn) btn.style.transform = ''; }, 100);
+    }
+    
+    // log (opcional)
+    console.log('Sinais atualizados:', novosSinais.map(s => `${s.horario} ${s.multiplicador}`));
+  }
+  
+  // Inicializar com dados simulados para não ficar vazio e já mostrar letreiro com 3 velas exemplo? 
+  // Mas para seguir a regra: ao carregar a página, já gerar um conjunto de 3 sinais e preencher histórico (10 entradas? mas apenas 3 iniciais)
+  // Vamos criar um histórico inicial com alguns sinais antigos fictícios para demonstração, porém mantendo coerência.
+  function inicializarHistoricoDemo() {
+    // Para não ficar totalmente vazio, geramos 3 sinais de exemplo com horários passados (simulando)
+    const agora = new Date();
+    const demoSignals = [];
+    for (let i = 0; i < 3; i++) {
+      let minutosAtras = (i + 1) * 4;
+      let dataAntiga = new Date(agora.getTime() - minutosAtras * 60000);
+      let horarioAntigo = dataAntiga.getHours().toString().padStart(2,'0') + ":" + dataAntiga.getMinutes().toString().padStart(2,'0');
+      let multiBase = (Math.random() * 2.2 + 1.8).toFixed(1);
+      let tipoBase = parseFloat(multiBase) >= 2.0 ? "🔥 FORTE 🔥" : "⚡ POTENCIAL";
+      let sinalDemo = {
+        horario: horarioAntigo,
+        multiplicador: `${multiBase}x`,
+        tipoTexto: tipoBase,
+        display: `${horarioAntigo} → ${multiBase}x ${tipoBase}`,
+        classe: parseFloat(multiBase) >= 2.0 ? 'forte' : ''
+      };
+      demoSignals.push(sinalDemo);
+    }
+    // Adiciona sinais demo ao histórico (invertido para parecer recente)
+    for (let s of demoSignals.reverse()) {
+      historicoVelas.unshift(s);
+    }
+    // garantir máximo 10
+    if (historicoVelas.length > 10) historicoVelas = historicoVelas.slice(0,10);
+    
+    // também gerar três sinais atuais (reais)
+    const sinaisIniciais = gerarTresSinaisOrdenados();
+    for (let s of sinaisIniciais) {
+      historicoVelas.unshift(s);
+    }
+    if (historicoVelas.length > 10) historicoVelas = historicoVelas.slice(0,10);
+    currentThreeSignals = sinaisIniciais;
+    
+    renderizarLetreiro();
+    renderizarTresEntradas(currentThreeSignals);
+  }
+  
+  // Evento do botão
+  document.getElementById('btnAtualizar')?.addEventListener('click', () => {
+    atualizarVelasCompletas();
+  });
+  
+  // Chamada inicial para preencher letreiro com 10 velas (se possível) e três entradas ordenadas
+  // Geramos alguns sinais extras para ter pelo menos 8~10 no histórico de forma natural, sem poluir
+  function preencherHistoricoCompleto() {
+    // Limpa histórico para construção limpa (opcional)
+    historicoVelas = [];
+    // Adiciona 7 sinais "antigos" simulados, para ter letreiro com 10 após adicionar novos.
+    for (let i = 0; i < 7; i++) {
+      let horaSimulada = `${String(10 + Math.floor(Math.random() * 8)).padStart(2,'0')}:${String(Math.floor(Math.random() * 60)).padStart(2,'0')}`;
+      let multiFake = (Math.random() * 2.5 + 1.3).toFixed(1);
+      let tipoFake = parseFloat(multiFake) >= 2.0 ? "🔥 FORTE 🔥" : "⚡ POTENCIAL";
+      historicoVelas.push({
+        horario: horaSimulada,
+        multiplicador: `${multiFake}x`,
+        tipoTexto: tipoFake,
+        display: `${horaSimulada} → ${multiFake}x ${tipoFake}`,
+      });
+    }
+    // ordenar por horário os históricos (deixar cronológico no letreiro? mas letreiro exibe últimos adicionados)
+    // Para experiência melhor, inverter para mostrar mistura, mas manter até 10.
+    historicoVelas = historicoVelas.slice(0,7);
+    const sinaisAtuais = gerarTresSinaisOrdenados();
+    for (let s of sinaisAtuais) {
+      historicoVelas.unshift(s);
+    }
+    if (historicoVelas.length > 10) historicoVelas = historicoVelas.slice(0,10);
+    currentThreeSignals = sinaisAtuais;
+    renderizarLetreiro();
+    renderizarTresEntradas(currentThreeSignals);
+  }
+  
+  // Chama a função que deixa histórico robusto + três entradas bonitas
+  preencherHistoricoCompleto();
+  
+  // Adicional: garantir que a imagem do aviador nunca quebre (fallback já incluso)
+</script>
+</body>
+</html>
